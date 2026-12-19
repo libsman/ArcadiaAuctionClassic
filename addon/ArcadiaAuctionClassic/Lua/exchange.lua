@@ -421,7 +421,7 @@ local integratedCopy={
  CN={"兑换（新）","拍卖","可用数量","钻石数量","当前最佳汇率","按此汇率或更优汇率","兑换"},
  TW={"兌換（新）","拍賣","可用數量","鑽石數量","目前最佳匯率","按此匯率或更優匯率","兌換"},
 }
-function X.UIText(i) return (integratedCopy[AAC.UX.language or "EN"] or integratedCopy.EN)[i] end
+function X.UIText(i) if i==1 then i=7 end;return (integratedCopy[AAC.UX.language or "EN"] or integratedCopy.EN)[i] end
 function X.SetDirection(side)
  if side~="bid" and side~="ask" then return end
  X.Dismiss(); X.side=side; X.limit=nil; X.offset=0; X.Render()

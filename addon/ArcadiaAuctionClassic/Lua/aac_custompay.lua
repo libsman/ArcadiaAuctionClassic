@@ -442,6 +442,7 @@ local function pay(items, kind, amount, buyout)
             AAC.UX.Number(price,false), TEXT(mode == "account" and "SYS_MONEY_TYPE_1" or "SYS_MONEY_TYPE_0"))
             or (tostring(item.count).."x "..(item.name or item.link).." — "..tostring(price).." "..TEXT(mode == "account" and "SYS_MONEY_TYPE_1" or "SYS_MONEY_TYPE_0"))
     end
+    if AAC.Classic and buyout then AAC.Classic.AddFees(lines,items) end
     for mode, total in pairs(totals) do
         if total > GetPlayerMoney(mode) then StaticPopup_Show("BUYOUT_ALERT"); return end
     end

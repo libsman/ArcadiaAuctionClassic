@@ -164,6 +164,10 @@ function Tools.SortBuyoutPPUMore(item1, item2)
 end
 
 function Tools.SortLess(item1, item2)
+    if Tools.CurrentSortItem=="tier" then
+        local a,b=item1.tier or 0,item2.tier or 0
+        if a==0 or b==0 then return a>0 end
+    end
 	if Tools.CurrentSortItem == "status" then
 		if item1[Tools.CurrentSortItem] == false and item2[Tools.CurrentSortItem] == true then
 			return true
@@ -191,6 +195,10 @@ function Tools.SortLess(item1, item2)
 end
 
 function Tools.SortMore(item1, item2)
+    if Tools.CurrentSortItem=="tier" then
+        local a,b=item1.tier or 0,item2.tier or 0
+        if a==0 or b==0 then return a>0 end
+    end
 	if Tools.CurrentSortItem == "status" then
 		if item1[Tools.CurrentSortItem] == true and item2[Tools.CurrentSortItem] == false then
 			return true

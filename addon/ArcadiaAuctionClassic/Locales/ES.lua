@@ -33,7 +33,7 @@ Toda la funcionalidad está incluida directamente en la ventana de subastas así
 	BROWSE_CANCELLING = "Cancelando búsqueda anterior",
 	BROWSE_CLEAR_BUTTON = "Borrar",
 	BROWSE_CLEAR_BUTTON_TOOLTIP_HEADER = "Borrar Búsqueda y Filtros",
-	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Pulsa este botón para reiniciar todos los términos y filtros aplicados a tu búsqueda. No reiniciará el resultado de la búsqueda en sí.",
+	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Detiene la búsqueda en curso y restablece todos los filtros.",
 	BROWSE_CREATE_FOLDER_POPUP = "Crear una Carpeta",
 	BROWSE_FILTER = "Filtros",
 	BROWSE_FILTER_OR_TOOLTIP_HEADER = "Enlaza palabras clave con OR",

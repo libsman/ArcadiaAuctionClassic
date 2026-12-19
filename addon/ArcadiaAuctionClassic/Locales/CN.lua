@@ -31,7 +31,7 @@ All functionality is directly built into the auctionframe so you don't have to d
 	BROWSE_CANCELLING = "Cancelling previous search", -- Requires localization
 	BROWSE_CLEAR_BUTTON = "Clear", -- Requires localization
 	BROWSE_CLEAR_BUTTON_TOOLTIP_HEADER = "Clear Search and Filters", -- Requires localization
-	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Press this button to reset all search and filter parameters applied to your search. This will not reset the search result itself.", -- Requires localization
+	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "停止当前搜索并重置所有筛选条件。",
 	BROWSE_CREATE_FOLDER_POPUP = "Create a Folder Name", -- Requires localization
 	BROWSE_FILTER = "Filters", -- Requires localization
 	BROWSE_FILTER_OR_TOOLTIP_HEADER = "Link Keywords With OR", -- Requires localization

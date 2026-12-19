@@ -75,7 +75,7 @@ You can edit the total or unit price. The requested offer total is **before the 
 
 ## Compatibility and known limitations
 
-Targeted at the Chronicles of Arcadia **12.1.7.2502-era auction APIs**. This is an independent community project, not an official CoA release or launcher integration.
+Uses the Chronicles of Arcadia auction APIs. This is an independent community project, not an official CoA release or launcher integration.
 
 The standalone test suite exercises Lua 5.1 logic, XML script loading, quote changes, confirmations, fees and request ownership. These simulations do not replace in-game checks of every language, layout or server transaction. Please report the addon version, client version and steps to reproduce an issue. Remove private chat and account details from screenshots and logs.
 
@@ -83,7 +83,7 @@ Own auctions can initially appear empty after a UI reload. Close and reopen the 
 
 ## Release cycle
 
-A GitHub push runs tests and creates a CI ZIP artifact. It does not publish a GitHub release or upload to CurseForge. For a release, update the version and changelog, run tests and client checks, build the ZIP, publish a versioned GitHub release, and upload that same ZIP to CurseForge with its release notes.
+A GitHub push runs tests and creates a CI ZIP artifact. It does not publish a GitHub release or upload to CurseForge. For a release, update the version and changelog, run tests and client checks, build the ZIP, and publish a versioned GitHub release. GitHub Actions then verifies and uploads the same ZIP and release notes to CurseForge.
 
 Use patch versions (1.0.1) for fixes, minor versions (1.1.0) for compatible features, and major versions (2.0.0) for breaking changes. Beta files stay marked Beta; stable files use Release.
 

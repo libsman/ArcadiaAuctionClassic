@@ -24,6 +24,7 @@ local copy={
     orderHint={"Select an item in Search or drag one here to create a buy order.","Gegenstand unter Suchen auswählen oder hierher ziehen, um einen Kaufauftrag zu erstellen."},
 }
 function U.Text(key)
+    if AAC.Classic and AAC.Classic.t[key] then return AAC.Classic.t[key] end
     if AAC.TradingTranslations and AAC.TradingTranslations[key] then return AAC.TradingTranslations[key] end
     local row=copy[key];return row and row[(type(GetLanguage)=="function" and tostring(GetLanguage()):sub(1,2):upper()=="DE") and 2 or 1] or key
 end
@@ -97,6 +98,7 @@ function U.Close()
         U.restoringContents=nil
     end
     if AAC.BuyOrders then AAC.BuyOrders.Close() end
+    if restore and AAC.Classic and AAC.Main.CurrentTab=="SELL" then AAC.Sell.List_Update() end
     if AAC.SellerTools then AAC.SellerTools.Close() end
     if AAC.Main and AAC.Main.CurrentTab=="BUY" then U.PurchaseTabChanged(2) end
 end
@@ -179,6 +181,8 @@ function U.CatalogStep()
     local hub=AuctionHub
     if hub and hub.ItemIndex_Start then hub.ItemIndex_Start() end
     if hub and hub.ItemIndex and not hub.ItemIndex.Done then hub.ItemIndex_Step();return false end
+    -- Clients with the new catalogue already scanned the entire Arcadia block.
+    if hub and hub.ItemIndex and (hub.ItemIndex.Total or 0)>=120000 then return true end
     if extra.nextID>1299999 then return true end
     local last=math.min(1299999,extra.nextID+249)
     for id=extra.nextID,last do

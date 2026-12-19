@@ -33,7 +33,7 @@ All functionality is directly built into the auctionframe so you don't have to d
 	BROWSE_CANCELLING = "Önceki arama durduruluyor.",
 	BROWSE_CLEAR_BUTTON = "Temizle",
 	BROWSE_CLEAR_BUTTON_TOOLTIP_HEADER = "Arama ve filtreleri sıfırla",
-	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Bu butona basarak tüm arama ve filtre paremetrelerini sıfırlayabilirsin. Arama sonucunu sıfırlamaz.",
+	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Devam eden aramayı durdurur ve tüm filtreleri sıfırlar.",
 	BROWSE_CREATE_FOLDER_POPUP = "Klasör adı oluştur",
 	BROWSE_FILTER = "Filtreler",
 	BROWSE_FILTER_OR_TOOLTIP_HEADER = "Filtreleri VEYA ile birleştir.",

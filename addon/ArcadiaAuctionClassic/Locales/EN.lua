@@ -34,7 +34,7 @@ All functionality is directly built into the auctionframe so you don't have to d
 	BROWSE_CANCELLING = "Cancelling previous search",
 	BROWSE_CLEAR_BUTTON = "Clear",
 	BROWSE_CLEAR_BUTTON_TOOLTIP_HEADER = "Clear Search and Filters",
-	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Press this button to reset all search and filter parameters applied to your search. This will not reset the search result itself.",
+	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Stops the current search and resets all filters.",
 	BROWSE_CREATE_FOLDER_POPUP = "Create a Folder Name",
 	BROWSE_FILTER = "Filters",
 	BROWSE_FILTER_OR_TOOLTIP_HEADER = "Link Keywords With OR",

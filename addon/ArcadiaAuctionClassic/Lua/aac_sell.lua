@@ -88,7 +88,7 @@ function Sell.OnLoad(this)
 	AAC_SellPriceBuyoutPPULabel:SetText( TEXT( "AAH_BUYOUT_PPU" ) )
 
 	UIDropDownMenu_SetWidth(AAC_SellAutoFillBidDropDown, 70)
-	UIDropDownMenu_SetWidth(AAC_SellAutoFillBuyoutDropDown, 70)
+	UIDropDownMenu_SetWidth(AAC_SellAutoFillBuyoutDropDown, 86)
 	UIDropDownMenu_SetWidth(AAC_SellDurationDropDown, 80)
 	UIDropDownMenu_SetWidth(AAC_SellPromoteDropDown, 100)
 	UIDropDownMenu_SetWidth(AAC_SellPromoteTimeDropDown, 100)
@@ -352,6 +352,7 @@ function Sell.GetAuctionItem()
 end
 
 function Sell.ListHeader_OnClick(this)
+    if this==AAC_SellHeaderPromotionLeftTime and AAC.Classic and AAC.Classic.ToggleMarket() then return end
 	local id = this:GetID()
 
 	AAC_SellHeaderNameSortIcon:SetFile("")
@@ -550,7 +551,7 @@ function Sell.Item_Update( NoHistory )
 		end
 	end
 
-	-- Fill now; the history reply refills, but it never comes for items without sales or throttled requests
+    -- Fill now; the history reply refills, but it never comes for items without sales or throttled requests
 	Sell.AutoFillPriceFields(true)
     Sell.FeeFrame_Update()
 	Sell.TestIsAuctionValid()
@@ -718,7 +719,10 @@ function Sell.ConfirmButton_OnClick()
         offer.buyout, currencyName(offer.mode), days)
     local commission, rate = Sell.GetSaleFee(offer.buyout, offer.mode, offer.lotMode)
     if offer.forGuild then
-        description=description.."\n"..Sell.SaleIncomeText(offer.buyout,offer.mode,offer.lotMode).."\n"..Sell.GuildIncomeText(offer.buyout)
+        if commission and AAC.UX and AAC.UX.text and AAC.UX.text.standardFee then
+            description=description..string.format("\n%s (%g%%) · %d %s",AAC.UX.text.standardFee,rate/100,commission,currencyName(offer.mode))
+        end
+        description=description.."\n"..Sell.GuildIncomeText(offer.buyout)
     elseif commission then
         description = description .. string.format(AAC_SALE_CONFIRM_INCOME or
             "\nFee (%g%%): %d %s\nYou receive: %d %s", rate / 100, commission,
@@ -769,6 +773,7 @@ function Sell.RequestHistory( id, inherent, sell)
 end
 
 function AAC.Events.AUCTION_SELL_UPDATE(this)
+    if AAC.Classic then AAC.Classic.Own() end
     ownRevision = ownRevision + 1
     Sell.List_Update()
 end
@@ -864,9 +869,10 @@ function Sell.List_UpdateItems()
 		if info then
 			if info.promoteType ~= 0 then
 				itemBG:Show()
-				itemBG:SetColor(AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].R, AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].G, AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].B)
+				local color=AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType]
+				itemBG:SetColor(color.R*.45,color.G*.45,color.B*.45)
 			else
-				itemBG:Hide()
+				if AAC.Classic then AAC.Classic.Stripe(itemBG,i) else itemBG:Hide() end
 			end
 			if info.itemid >= 202840 and info.itemid <= 202859 or info.itemid >= 1248061 and info.itemid <= 1248080 then
 				local _, data, name = ParseHyperlink(info.link)
@@ -906,7 +912,7 @@ function Sell.List_UpdateItems()
 			else
 				getglobal(buttonName.."PromotionLeftTime"):SetText("-")
 			end
-			--getglobal(buttonName.."Bidder"):SetText(info.bidder)
+			if AAC.Classic then AAC.Classic.MarketPrice(buttonName,info) end
 			SetItemButtonCount(getglobal(buttonName.."Icon"), info.count)
 			SetItemButtonTexture(getglobal(buttonName.."Icon"), info.texture)
 			MoneyFrame_Update(buttonName.."BidMoney", info.bidPrice, info.moneyMode or "copper")
@@ -1854,11 +1860,10 @@ function Sell.MyOffers_OnTextChanged( text )
 
 			if info.promoteType ~= 0 then
 				itemBG:Show()
-				itemBG:SetColor(AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].R, 
-								AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].G, 
-								AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].B)
+				local color=AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType]
+				itemBG:SetColor(color.R*.45,color.G*.45,color.B*.45)
 			else
-				itemBG:Hide()
+				if AAC.Classic then AAC.Classic.Stripe(itemBG,i) else itemBG:Hide() end
 			end
 
 			r, g, b = GetItemQualityColor(GetQualityByGUID(info.itemid))
@@ -1874,6 +1879,7 @@ function Sell.MyOffers_OnTextChanged( text )
 				_G[buttonName.."PromotionLeftTime"]:SetText("-")
 			end
 
+			if AAC.Classic then AAC.Classic.MarketPrice(buttonName,info) end
 			SetItemButtonCount(_G[buttonName.."Icon"], info.count)
 			SetItemButtonTexture(_G[buttonName.."Icon"], info.texture)
 			MoneyFrame_Update(buttonName.."BidMoney", info.bidPrice, info.moneyMode or "copper")
@@ -1969,11 +1975,10 @@ function Sell.RefreshSellList()
 
 			if info.promoteType ~= 0 then
 				itemBG:Show()
-				itemBG:SetColor(AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].R, 
-								AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].G, 
-								AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].B)
+				local color=AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType]
+				itemBG:SetColor(color.R*.45,color.G*.45,color.B*.45)
 			else
-				itemBG:Hide()
+				if AAC.Classic then AAC.Classic.Stripe(itemBG,i) else itemBG:Hide() end
 			end
 
 			r, g, b = GetItemQualityColor(GetQualityByGUID(info.itemid))
@@ -1989,6 +1994,7 @@ function Sell.RefreshSellList()
 				_G[buttonName.."PromotionLeftTime"]:SetText("-")
 			end
 
+			if AAC.Classic then AAC.Classic.MarketPrice(buttonName,info) end
 			SetItemButtonCount(_G[buttonName.."Icon"], info.count)
 			SetItemButtonTexture(_G[buttonName.."Icon"], info.texture)
 			MoneyFrame_Update(buttonName.."BidMoney", info.bidPrice, info.moneyMode or "copper")
@@ -2475,6 +2481,7 @@ function Sell.RefreshPriceLabels()
     AAC_SellMoneyMode:SetVisible(Sell.MoneyAuction == true)
 end
 function Sell.ToggleExtras()
+    if AAC.Classic then AAC.Classic.Prestige() end
     Sell.extrasOpen=not Sell.extrasOpen
     AAC_SellExtras:SetVisible(Sell.extrasOpen)
     Sell.RefreshPriceLabels()

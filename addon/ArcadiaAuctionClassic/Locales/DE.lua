@@ -34,7 +34,7 @@ Alle Funktionen sind direkt in das Auktionsfenster eingebaut, man braucht also n
 	BROWSE_CANCELLING = "Der vorherige Suchvorgang wird abgebrochen",
 	BROWSE_CLEAR_BUTTON = "Zurücksetzen",
 	BROWSE_CLEAR_BUTTON_TOOLTIP_HEADER = "Filter zurücksetzen",
-	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Diesen Knopf drücken um alle Filtereinstellungen zurückzusetzen. Die tatsächlichen Suchergebnisse werden nicht zurückgesetzt.",
+	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Stoppt die laufende Suche und setzt alle Filter zurück.",
 	BROWSE_CREATE_FOLDER_POPUP = "Ordnername erstellen",
 	BROWSE_FILTER = "Filter",
 	BROWSE_FILTER_OR_TOOLTIP_HEADER = "Verknüpfe Suchbegriffe mit ODER",

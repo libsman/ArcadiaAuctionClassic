@@ -33,7 +33,7 @@ Toutes les fonctions sont directement inclues dans la fenêtre principale des en
 	BROWSE_CANCELLING = "Annulation de la recherche précédente",
 	BROWSE_CLEAR_BUTTON = "Remise à zéro",
 	BROWSE_CLEAR_BUTTON_TOOLTIP_HEADER = "Mise à zéro des filtres",
-	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Pressez ce bouton pour mettre à zéro tous les filtres appliqués à votre recherche. Ceci n'effacera pas les résultats de la recherche.",
+	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Arrête la recherche en cours et réinitialise tous les filtres.",
 	BROWSE_CREATE_FOLDER_POPUP = "Créer un dossier",
 	BROWSE_FILTER = "Filtre",
 	BROWSE_FILTER_OR_TOOLTIP_HEADER = "Lier les mots-clés avec 'OU'",

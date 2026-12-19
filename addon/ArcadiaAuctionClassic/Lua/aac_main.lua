@@ -1,4 +1,4 @@
-local VERSION = "1.2.3"
+local VERSION = "1.3.0"
 -- Recover missing optional TOC data before capturing references. Never retry per frame.
 local function dataTable(name, file)
     if type(_G[name]) ~= "table" and type(dofile) == "function" then
@@ -188,6 +188,8 @@ end
 function Main.InitSaveVariables()
     AAC_SavedSearch = AAC_SavedSearch or {}
 	SaveVariables("AAC_SavedSearch")
+    AAC_Viewed=AAC_Viewed or {}
+    SaveVariables("AAC_Viewed")
 
     AAC_LastSellPrice = AAC_LastSellPrice or {}
 	if not AAC_LastSellPrice._TABLEBUILD or AAC_LastSellPrice._TABLEBUILD < 89 then
@@ -376,6 +378,7 @@ function AAC.Main.RePlaceElements()
 			_G["AAC_DashboardListItem"..i.."PPUBuy"]:Hide()
 		end
 	end
+    if AAC.Classic then AAC.Classic.Layout() end
 end
 
 function Main.OnHide(this)
@@ -594,6 +597,7 @@ function Main.ClickTab(tab)
 		AAC_SellEditBox:ClearAllAnchors()
 		AAC_SellEditBox:SetAnchor( "BOTTOMLEFT", "BOTTOMLEFT", AAC_AuctionFrame, 200, -19 )
 		AAC_SellEditBox:Show()
+        if AAC.Classic then AAC.Classic.Prestige() end
 
 		if AAC_SavedSettings.SellPromoteDropDown == 1 then
 			_G["AAC_SellPromoteTimeDropDown"]:Hide()

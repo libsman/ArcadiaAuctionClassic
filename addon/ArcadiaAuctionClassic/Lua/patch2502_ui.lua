@@ -111,7 +111,7 @@ AAC.Market.Reset=function(...) B.Close();return oldReset(...) end
 function AAC.Patch2502.Tooltip(index)
     local row=AAC.Browse.Cache_FindAuction(index)
     if row and row.linkedSeller and (row.buyoutPrice or 0)>0
-        and (row.moneyMode=="copper" or row.moneyMode=="account") and IsFunctionEnable(9109) then GameTooltip:AddLine(t.linked,0.4,0.9,0.6) end
+        and (row.moneyMode=="copper" or row.moneyMode=="account") and IsFunctionEnable(9109) then GameTooltip:AddLine(AAC.Classic and AAC.Classic.Linked(row) or t.linked,0.4,0.9,0.6) end
 end
 
 function AAC.Patch2502.OwnTooltip(index)

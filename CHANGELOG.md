@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 - 2026-12-19
+
+- Reopen recently viewed items and saved searches from the overview. See which of your listings end first.
+- Search dims for up to two seconds. Start a new search while results load or stop with Reset. Keep the classic search fields and selling form.
+- Check prices and click the market column heading to switch back to promotion times.
+- Show the remaining linked-account fee allowance on eligible buyouts, free Gold promotions and guild proceeds.
+- Reuse the expanded client catalogue for buy orders and simplify labels in all eleven languages.
+
 ## 1.2.3 - 2026-11-27
 
 - Fix an error when loading the guild treasury window (`SetScript` unavailable).

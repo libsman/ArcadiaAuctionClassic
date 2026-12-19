@@ -1,5 +1,5 @@
 local Dashboard = {
-	DisplayedItems = 7,
+	DisplayedItems = 5,
 	CustomSortItem1 = "level",
 	CustomSortItem2 = "tier",
 	Cache = {},
@@ -80,8 +80,8 @@ local function ToNum(str)
 end
 
 function Dashboard.Resize(num, value)
-	AAC_DashboardList:SetSize(800, 340 + value)
-	Dashboard.DisplayedItems = 7 + num
+	AAC_DashboardList:SetSize(800, 252 + value)
+	Dashboard.DisplayedItems = 5 + num
 	for i = Dashboard.DisplayedItems + 1, 12 do
 		_G["AAC_DashboardListItem"..i]:Hide()
 	end
@@ -393,13 +393,15 @@ function Dashboard.CachePage(page, total)
     local rows = {}
     for slot = 1, last do
         local auctionid, name, count, rarity, texture, level, leftTime, seller, isBuyer, moneyMode,
-            bidPrice, buyoutPrice, promoteType, dbid = GetAuctionBrowseItemInfo(page, slot)
+            bidPrice, buyoutPrice, promoteType, dbid, anonymous, linkedSeller, serverTier = GetAuctionBrowseItemInfo(page, slot)
         local link = GetAuctionBrowseItemLink(auctionid)
         local itemid, itemname = AAC.Tools.ParseLink(link)
         if itemid == 200000 or itemid == 200003 then itemname = name end
         rows[slot] = {
             auctionid = auctionid,
             dbid = dbid,
+            serverTier = tonumber(serverTier),
+            linkedSeller = linkedSeller == true,
             owner = Dashboard,
             epoch = AAC.Market.Epoch,
             page = page,
@@ -595,6 +597,7 @@ function Dashboard.AddItemToList(pageNumber, itemIndex)
 
         Dashboard.Cache_CalculatePPU(listing)
         ParseToolTip(listing)
+        if listing.serverTier then listing.tier=listing.serverTier end
 
         if AAC.Data.Recipes[listing.itemid] then
             listing.levelcolor = AAC.Tools.getLevelColor(AAC.Data.Recipes[listing.itemid])
@@ -639,7 +642,7 @@ function Dashboard.InfoLabelUpdate()
 	}
 	
 	local labeltext = AAC_DASHBOARD_INFO_LABEL:gsub("<(%w+)>", labelInfo)
-	AAC_DashboardInfoLabel:SetText(labeltext)
+	AAC_DashboardInfoLabel:SetText(AAC.Classic and AAC.Classic.Progress(labelInfo, #Dashboard.Results.list) or labeltext)
 end
 
 function AAC.Dashboard.InfoLabelOnLoad(infoLabel)
@@ -689,9 +692,10 @@ function Dashboard.List_UpdateItems()
 		if info then
 			if info.promoteType ~= 0 then
 				itemBG:Show()
-				itemBG:SetColor(AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].R, AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].G, AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].B)
+				local color=AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType]
+				itemBG:SetColor(color.R*.45,color.G*.45,color.B*.45)
 			else
-				itemBG:Hide()
+				if AAC.Classic then AAC.Classic.Stripe(itemBG,i) else itemBG:Hide() end
 			end
 			if info.itemid >= 202840 and info.itemid <= 202859 or info.itemid >= 1248061 and info.itemid <= 1248080 then
 				local _, data, name = ParseHyperlink(info.link)
@@ -825,6 +829,7 @@ function Dashboard.List_SetSelected(auctionid)
 
     local first_index = AAC_DashboardListScrollBar:GetValue()
     local but_idx = index-first_index
+    if AAC.Classic then AAC.Classic.Remember(Dashboard.Results.list[index]) end
     local button = _G["AAC_DashboardListItem"..but_idx]
     if not button or but_idx>Dashboard.DisplayedItems then return end
 
@@ -912,6 +917,7 @@ function Dashboard.PricePerUnit_OnLeave(this)
 end
 
 function Dashboard.ShowDescription()
+    if AAC.Classic then AAC.Classic.Home();return end
 	local DescLabel = _G["AAC_DashboardDescriptionFrameDesc"];
     DescLabel:SetText(AAC.TradingUI.Text("dashboard"));
     DescLabel:SetTextColor(AAC_PROMOTE_TYPE_COLORS_MAIN[3].R, AAC_PROMOTE_TYPE_COLORS_MAIN[3].G, AAC_PROMOTE_TYPE_COLORS_MAIN[3].B);

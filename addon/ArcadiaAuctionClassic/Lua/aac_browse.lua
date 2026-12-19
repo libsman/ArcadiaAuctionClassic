@@ -233,7 +233,14 @@ function Browse.Frame_OnLoad(this)
 	Browse.PrepareCachedSearch()
 end
 
+local searchFeedbackUntil
+local function endSearchFeedback()
+    searchFeedbackUntil = nil
+    AAC_BrowseSearchButton:Enable()
+end
+
 function Browse.Frame_OnUpdate(this, elapsedTime)
+    if searchFeedbackUntil and GetTime() >= searchFeedbackUntil then endSearchFeedback() end
     if AAC.Exchange and AAC.Exchange.context=="browse" then return end
     if not AAC.CanRequest() then return end
     if Browse.FilteringActive then Browse.DoFilteringStep() end
@@ -382,6 +389,7 @@ function Browse.UpdateScrollBar()
 end
 
 function Browse.Frame_StopUpdates()
+    endSearchFeedback()
     AAC.Market.StopSearch(Browse)
     CachingActive = false
     FilterChanged = false
@@ -781,6 +789,13 @@ function Browse.SwitchRarity( this )
 end
 
 function Browse.ResetButton_OnClick()
+    if CachingActive or Browse.FilteringActive then
+        Browse.Frame_StopUpdates()
+        Browse.selected_auctionid = nil
+        Browse.List_Update()
+        AAC_BrowseProgressLabel:Hide()
+        AAC_BrowseInfoLabel:SetText("")
+    end
 	AAC_BrowseNameEditBox:SetText("")
 	AAC_BrowseMinLvlEditBox:SetText("")
 	AAC_BrowseMaxLvlEditBox:SetText("")
@@ -838,7 +853,7 @@ function Browse.DoSearch(name, minlvl, maxlvl, rarity, rune, usable, cat1, cat2,
             cat1, cat2, cat3, isDashboard and true or nil)
     end, function(message)
         CachingActive = false
-        AAC_BrowseSearchButton:Enable()
+        endSearchFeedback()
         Browse.InfoLabelUpdate()
         if message then
             Browse.PrepareCachedSearch()
@@ -857,6 +872,8 @@ function Browse.DoSearch(name, minlvl, maxlvl, rarity, rune, usable, cat1, cat2,
         end
     end)
     if not started then return end
+    searchFeedbackUntil = GetTime() + 2
+    AAC_BrowseSearchButton:Disable()
 
 	if Browse.LastSearch.name ~= name or
 		Browse.LastSearch.minlvl ~= minlvl or
@@ -905,7 +922,6 @@ function Browse.DoSearch(name, minlvl, maxlvl, rarity, rune, usable, cat1, cat2,
     CachingActive = true
     Browse.Total = 0
     Browse.InfoLabelUpdate()
-    AAC_BrowseSearchButton:Disable()
 end
 
 function Browse.PrepareCachedSearch()
@@ -953,13 +969,14 @@ function Browse.CachePage(page, total)
     local rows = {}
     for slot = 1, last do
         local auctionid, name, count, rarity, texture, level, leftTime, seller, isBuyer, moneyMode,
-            bidPrice, buyoutPrice, promoteType, dbid, anonymous, linkedSeller = GetAuctionBrowseItemInfo(page, slot)
+            bidPrice, buyoutPrice, promoteType, dbid, anonymous, linkedSeller, serverTier = GetAuctionBrowseItemInfo(page, slot)
         local link = GetAuctionBrowseItemLink(auctionid)
         local itemid, itemname = AAC.Tools.ParseLink(link)
         if itemid == 200000 or itemid == 200003 then itemname = name end
         rows[slot] = {
             auctionid = auctionid,
             dbid = dbid,
+            serverTier = tonumber(serverTier),
             linkedSeller = linkedSeller == true,
             owner = Browse,
             epoch = AAC.Market.Epoch,
@@ -998,6 +1015,7 @@ end
 
 function Browse.List_Update()
 	Browse.Results.nextPage = nil
+    Browse.FilteringActive = false
     Browse.Results.maxNums = Browse.Total or 0
     Browse.Results.list = {}
     if Browse.Results.maxNums > 0 then
@@ -1154,6 +1172,7 @@ function Browse.AddItemToList(pageNumber, itemIndex)
 
         Browse.Cache_CalculatePPU(listing)
         ParseToolTip(listing)
+        if listing.serverTier then listing.tier=listing.serverTier end
 
         if AAC.Data.Recipes[listing.itemid] then
             listing.levelcolor = AAC.Tools.getLevelColor(AAC.Data.Recipes[listing.itemid])
@@ -1194,7 +1213,7 @@ function Browse.InfoLabelUpdate()
     local total=Browse.Total or 0
     local cached=math.min(total,(Browse.LastCached or 0)*Browse.MaxPageItems)
     local checked=math.max(0,math.min(cached,((Browse.CurrentFilterPage or 1)-1)*Browse.MaxPageItems+(Browse.CurrentFilterItem or 1)-1))
-    AAC_BrowseInfoLabel:SetText(AAC.UX.Status(CachingActive, Browse.FilteringActive,
+    AAC_BrowseInfoLabel:SetText(AAC.Classic and (CachingActive or Browse.FilteringActive) and AAC.Classic.t.loading or AAC.UX.Status(CachingActive, Browse.FilteringActive,
         cached,total,checked,#Browse.Results.list))
 end
 
@@ -1214,9 +1233,10 @@ function Browse.List_UpdateItems()
 		if info then
 			if info.promoteType ~= 0 then
 				itemBG:Show()
-				itemBG:SetColor(AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].R, AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].G, AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType].B)
+				local color=AAC_PROMOTE_TYPE_COLORS_MAIN[info.promoteType]
+				itemBG:SetColor(color.R*.45,color.G*.45,color.B*.45)
 			else
-				itemBG:Hide()
+				if AAC.Classic then AAC.Classic.Stripe(itemBG,i) else itemBG:Hide() end
 			end
 			if info.itemid >= 202840 and info.itemid <= 202859 or info.itemid >= 1248061 and info.itemid <= 1248080 then
 				local _, data, name = ParseHyperlink(info.link)
@@ -1653,6 +1673,7 @@ function Browse.List_SetSelected(auctionid)
 
     local first_index = AAC_BrowseListScrollBar:GetValue()
     local but_idx = index-first_index
+    if AAC.Classic then AAC.Classic.Remember(Browse.Results.list[index]) end
     local button = _G["AAC_BrowseListItem"..but_idx]
     if not button or but_idx>Browse.DisplayedItems then return end
 

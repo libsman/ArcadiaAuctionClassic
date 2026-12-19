@@ -474,6 +474,29 @@ class ClassicMarketTests(unittest.TestCase):
             assert(second and not timeout)
         ''')
 
+    def test_replace_and_cancel_search_same_owner(self):
+        self.lua.execute("""local M=AAC.Market
+            local owner={};local sends="";local published=""
+            GetAuctionBrowseMaxItems=function() return 1 end
+            GetAuctionBrowseMaxPages=function() return 1 end
+            local function start(id)
+                assert(M.StartSearch(owner,function() sends=sends..id end,function() end,
+                    function() published=published..id end))
+                M.Tick()
+            end
+            local function reply()
+                M.SearchEvent(owner,"AUCTION_BROWSE_UPDATE")
+                M.SearchEvent(owner,"AUCTION_SEARCH_RESULT")
+                M.Tick()
+            end
+            start("a");start("b");start("c");reply()
+            assert(sends=="a" and published=="")
+            now=4;M.Tick();reply()
+            assert(sends=="ac" and published=="c")
+            now=8;start("d");M.StopSearch(owner);reply()
+            assert(published=="c" and not M.Active())
+        """)
+
     def test_missing_search_reply_retries_once_and_then_unblocks(self):
         self.lua.execute('''local M=AAC.Market
             count=0; published=0

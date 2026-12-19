@@ -33,7 +33,7 @@ Wszystkie funkcje są wbudowane w standardowy Dom Aukcyjny, więc nie musisz otw
 	BROWSE_CANCELLING = "Anuluj poprzednie wyszukiwanie",
 	BROWSE_CLEAR_BUTTON = "Wyczyść",
 	BROWSE_CLEAR_BUTTON_TOOLTIP_HEADER = "Wyczyść wyniki wyszukiwania i filtry",
-	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Naciśnij, aby zresetować hasło wyszukiwania oraz filtry. Nie zresetuje to wyszukanych wyników.",
+	BROWSE_CLEAR_BUTTON_TOOLTIP_TEXT = "Zatrzymuje trwające wyszukiwanie i resetuje wszystkie filtry.",
 	BROWSE_CREATE_FOLDER_POPUP = "Stwórz folder",
 	BROWSE_FILTER = "Filtry",
 	BROWSE_FILTER_OR_TOOLTIP_HEADER = "Sprawdzaj słowa kluczowe z 'LUB'",

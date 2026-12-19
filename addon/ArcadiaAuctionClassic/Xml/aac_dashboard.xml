@@ -317,6 +317,53 @@
 
     <Frame name="AAC_DashboardFrame" parent="AAC_AuctionFrame">
 		<Frames>
+<Frame name="AAC_HomeTitle1"><Size><AbsDimension x="247" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="41"/></Offset></Anchor></Anchors><Layers><Layer level="ARTWORK"><FontString name="$parentLabel" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="247" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="0" y="0"/></Offset></Anchor></Anchors></FontString></Layer></Layers></Frame><Button name="AAC_Home1" hidden="true"><Size><AbsDimension x="252" y="29"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="63"/></Offset></Anchor></Anchors>
+<Layers><Layer level="ARTWORK"><Texture name="$parentIcon"><Size><AbsDimension x="24" y="24"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="2" y="2"/></Offset></Anchor></Anchors></Texture>
+<FontString name="$parentName" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="136" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="32" y="5"/></Offset></Anchor></Anchors></FontString><Texture name="$parentCurrency" file="Interface\MoneyFrame\MoneyIcons"><Size><AbsDimension x="13" y="13"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="236" y="8"/></Offset></Anchor></Anchors></Texture><FontString name="$parentValue" inherits="GameFontHighlight" justifyH="RIGHT"><Size><AbsDimension x="64" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="169" y="5"/></Offset></Anchor></Anchors></FontString></Layer></Layers>
+<Scripts><OnClick>AAC.Classic.Open(1)</OnClick><OnEnter>AAC.Classic.Tip(this)</OnEnter><OnLeave>GameTooltip:Hide()</OnLeave></Scripts>
+<HighlightTexture file="interface\Buttons\ListItemHighlight" alphaMode="ADD"/></Button>
+<Button name="AAC_Home2" hidden="true"><Size><AbsDimension x="252" y="29"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="93"/></Offset></Anchor></Anchors>
+<Layers><Layer level="ARTWORK"><Texture name="$parentIcon"><Size><AbsDimension x="24" y="24"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="2" y="2"/></Offset></Anchor></Anchors></Texture>
+<FontString name="$parentName" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="136" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="32" y="5"/></Offset></Anchor></Anchors></FontString><Texture name="$parentCurrency" file="Interface\MoneyFrame\MoneyIcons"><Size><AbsDimension x="13" y="13"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="236" y="8"/></Offset></Anchor></Anchors></Texture><FontString name="$parentValue" inherits="GameFontHighlight" justifyH="RIGHT"><Size><AbsDimension x="64" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="169" y="5"/></Offset></Anchor></Anchors></FontString></Layer></Layers>
+<Scripts><OnClick>AAC.Classic.Open(2)</OnClick><OnEnter>AAC.Classic.Tip(this)</OnEnter><OnLeave>GameTooltip:Hide()</OnLeave></Scripts>
+<HighlightTexture file="interface\Buttons\ListItemHighlight" alphaMode="ADD"/></Button>
+<Button name="AAC_Home3" hidden="true"><Size><AbsDimension x="252" y="29"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="25" y="123"/></Offset></Anchor></Anchors>
+<Layers><Layer level="ARTWORK"><Texture name="$parentIcon"><Size><AbsDimension x="24" y="24"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="2" y="2"/></Offset></Anchor></Anchors></Texture>
+<FontString name="$parentName" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="136" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="32" y="5"/></Offset></Anchor></Anchors></FontString><Texture name="$parentCurrency" file="Interface\MoneyFrame\MoneyIcons"><Size><AbsDimension x="13" y="13"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="236" y="8"/></Offset></Anchor></Anchors></Texture><FontString name="$parentValue" inherits="GameFontHighlight" justifyH="RIGHT"><Size><AbsDimension x="64" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="169" y="5"/></Offset></Anchor></Anchors></FontString></Layer></Layers>
+<Scripts><OnClick>AAC.Classic.Open(3)</OnClick><OnEnter>AAC.Classic.Tip(this)</OnEnter><OnLeave>GameTooltip:Hide()</OnLeave></Scripts>
+<HighlightTexture file="interface\Buttons\ListItemHighlight" alphaMode="ADD"/></Button>
+<Frame name="AAC_HomeTitle2"><Size><AbsDimension x="247" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="288" y="41"/></Offset></Anchor></Anchors><Layers><Layer level="ARTWORK"><FontString name="$parentLabel" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="247" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="0" y="0"/></Offset></Anchor></Anchors></FontString></Layer></Layers></Frame><Button name="AAC_Home4" hidden="true"><Size><AbsDimension x="252" y="29"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="288" y="63"/></Offset></Anchor></Anchors>
+<Layers><Layer level="ARTWORK"><Texture name="$parentIcon"><Size><AbsDimension x="24" y="24"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="2" y="2"/></Offset></Anchor></Anchors></Texture>
+<FontString name="$parentName" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="136" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="32" y="5"/></Offset></Anchor></Anchors></FontString><Texture name="$parentCurrency" file="Interface\MoneyFrame\MoneyIcons"><Size><AbsDimension x="13" y="13"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="236" y="8"/></Offset></Anchor></Anchors></Texture><FontString name="$parentValue" inherits="GameFontHighlight" justifyH="RIGHT"><Size><AbsDimension x="64" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="169" y="5"/></Offset></Anchor></Anchors></FontString></Layer></Layers>
+<Scripts><OnClick>AAC.Classic.Open(4)</OnClick><OnEnter>AAC.Classic.Tip(this)</OnEnter><OnLeave>GameTooltip:Hide()</OnLeave></Scripts>
+<HighlightTexture file="interface\Buttons\ListItemHighlight" alphaMode="ADD"/></Button>
+<Button name="AAC_Home5" hidden="true"><Size><AbsDimension x="252" y="29"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="288" y="93"/></Offset></Anchor></Anchors>
+<Layers><Layer level="ARTWORK"><Texture name="$parentIcon"><Size><AbsDimension x="24" y="24"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="2" y="2"/></Offset></Anchor></Anchors></Texture>
+<FontString name="$parentName" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="136" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="32" y="5"/></Offset></Anchor></Anchors></FontString><Texture name="$parentCurrency" file="Interface\MoneyFrame\MoneyIcons"><Size><AbsDimension x="13" y="13"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="236" y="8"/></Offset></Anchor></Anchors></Texture><FontString name="$parentValue" inherits="GameFontHighlight" justifyH="RIGHT"><Size><AbsDimension x="64" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="169" y="5"/></Offset></Anchor></Anchors></FontString></Layer></Layers>
+<Scripts><OnClick>AAC.Classic.Open(5)</OnClick><OnEnter>AAC.Classic.Tip(this)</OnEnter><OnLeave>GameTooltip:Hide()</OnLeave></Scripts>
+<HighlightTexture file="interface\Buttons\ListItemHighlight" alphaMode="ADD"/></Button>
+<Button name="AAC_Home6" hidden="true"><Size><AbsDimension x="252" y="29"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="288" y="123"/></Offset></Anchor></Anchors>
+<Layers><Layer level="ARTWORK"><Texture name="$parentIcon"><Size><AbsDimension x="24" y="24"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="2" y="2"/></Offset></Anchor></Anchors></Texture>
+<FontString name="$parentName" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="136" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="32" y="5"/></Offset></Anchor></Anchors></FontString><Texture name="$parentCurrency" file="Interface\MoneyFrame\MoneyIcons"><Size><AbsDimension x="13" y="13"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="236" y="8"/></Offset></Anchor></Anchors></Texture><FontString name="$parentValue" inherits="GameFontHighlight" justifyH="RIGHT"><Size><AbsDimension x="64" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="169" y="5"/></Offset></Anchor></Anchors></FontString></Layer></Layers>
+<Scripts><OnClick>AAC.Classic.Open(6)</OnClick><OnEnter>AAC.Classic.Tip(this)</OnEnter><OnLeave>GameTooltip:Hide()</OnLeave></Scripts>
+<HighlightTexture file="interface\Buttons\ListItemHighlight" alphaMode="ADD"/></Button>
+<Frame name="AAC_HomeTitle3"><Size><AbsDimension x="247" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="551" y="41"/></Offset></Anchor></Anchors><Layers><Layer level="ARTWORK"><FontString name="$parentLabel" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="247" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="0" y="0"/></Offset></Anchor></Anchors></FontString></Layer></Layers></Frame><Button name="AAC_Home7" hidden="true"><Size><AbsDimension x="252" y="29"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="551" y="63"/></Offset></Anchor></Anchors>
+<Layers><Layer level="ARTWORK"><Texture name="$parentIcon"><Size><AbsDimension x="24" y="24"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="2" y="2"/></Offset></Anchor></Anchors></Texture>
+<FontString name="$parentName" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="136" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="32" y="5"/></Offset></Anchor></Anchors></FontString><Texture name="$parentCurrency" file="Interface\MoneyFrame\MoneyIcons"><Size><AbsDimension x="13" y="13"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="236" y="8"/></Offset></Anchor></Anchors></Texture><FontString name="$parentValue" inherits="GameFontHighlight" justifyH="RIGHT"><Size><AbsDimension x="64" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="169" y="5"/></Offset></Anchor></Anchors></FontString></Layer></Layers>
+<Scripts><OnClick>AAC.Classic.Open(7)</OnClick><OnEnter>AAC.Classic.Tip(this)</OnEnter><OnLeave>GameTooltip:Hide()</OnLeave></Scripts>
+<HighlightTexture file="interface\Buttons\ListItemHighlight" alphaMode="ADD"/></Button>
+<Button name="AAC_Home8" hidden="true"><Size><AbsDimension x="252" y="29"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="551" y="93"/></Offset></Anchor></Anchors>
+<Layers><Layer level="ARTWORK"><Texture name="$parentIcon"><Size><AbsDimension x="24" y="24"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="2" y="2"/></Offset></Anchor></Anchors></Texture>
+<FontString name="$parentName" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="136" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="32" y="5"/></Offset></Anchor></Anchors></FontString><Texture name="$parentCurrency" file="Interface\MoneyFrame\MoneyIcons"><Size><AbsDimension x="13" y="13"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="236" y="8"/></Offset></Anchor></Anchors></Texture><FontString name="$parentValue" inherits="GameFontHighlight" justifyH="RIGHT"><Size><AbsDimension x="64" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="169" y="5"/></Offset></Anchor></Anchors></FontString></Layer></Layers>
+<Scripts><OnClick>AAC.Classic.Open(8)</OnClick><OnEnter>AAC.Classic.Tip(this)</OnEnter><OnLeave>GameTooltip:Hide()</OnLeave></Scripts>
+<HighlightTexture file="interface\Buttons\ListItemHighlight" alphaMode="ADD"/></Button>
+<Button name="AAC_Home9" hidden="true"><Size><AbsDimension x="252" y="29"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="551" y="123"/></Offset></Anchor></Anchors>
+<Layers><Layer level="ARTWORK"><Texture name="$parentIcon"><Size><AbsDimension x="24" y="24"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="2" y="2"/></Offset></Anchor></Anchors></Texture>
+<FontString name="$parentName" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="136" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="32" y="5"/></Offset></Anchor></Anchors></FontString><Texture name="$parentCurrency" file="Interface\MoneyFrame\MoneyIcons"><Size><AbsDimension x="13" y="13"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="236" y="8"/></Offset></Anchor></Anchors></Texture><FontString name="$parentValue" inherits="GameFontHighlight" justifyH="RIGHT"><Size><AbsDimension x="64" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="169" y="5"/></Offset></Anchor></Anchors></FontString></Layer></Layers>
+<Scripts><OnClick>AAC.Classic.Open(9)</OnClick><OnEnter>AAC.Classic.Tip(this)</OnEnter><OnLeave>GameTooltip:Hide()</OnLeave></Scripts>
+<HighlightTexture file="interface\Buttons\ListItemHighlight" alphaMode="ADD"/></Button>
+<Frame name="AAC_HomeOffers"><Size><AbsDimension x="435" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="26" y="165"/></Offset></Anchor></Anchors><Layers><Layer level="ARTWORK"><FontString name="$parentLabel" inherits="GameFontYellow" justifyH="LEFT"><Size><AbsDimension x="435" y="18"/></Size><Anchors><Anchor point="TOPLEFT"><Offset><AbsDimension x="0" y="0"/></Offset></Anchor></Anchors></FontString></Layer></Layers></Frame>
+
             <Frame name="AAC_DashboardDescriptionFrame">
 				<Size>
 					<AbsDimension x="600" y="70"/>
@@ -400,7 +447,7 @@
 				<Anchors>
 					<Anchor point="TOP">
 						<Offset>
-							<AbsDimension x="0" y="105"/>
+							<AbsDimension x="0" y="193"/>
 						</Offset>
 					</Anchor>
 				</Anchors>
@@ -644,7 +691,7 @@
 				<Anchors>
 					<Anchor point="TOPLEFT">
 						<Offset>
-							<AbsDimension x="34" y="76"/>
+							<AbsDimension x="535" y="163"/>
 						</Offset>
 					</Anchor>
 				</Anchors>
