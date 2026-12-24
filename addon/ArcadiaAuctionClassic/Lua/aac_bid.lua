@@ -250,7 +250,7 @@ function Bid.DrawList()
 				end
 			end
 
-            local avg = info.itemid and AAC.History.GetAveragePrice(info.itemid)
+            local avg = info.itemid and AAC.History.GetAveragePrice(info.itemid, info.link)
             if avg then
  				AAC.Tools.GetAvgPriceColor(info.bidPrice / info.count, avg, buttonName.."PPUBid", inversecoloring)
  				AAC.Tools.GetAvgPriceColor(info.buyoutPrice / info.count, avg, buttonName.."PPUBuy", inversecoloring)

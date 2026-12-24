@@ -79,4 +79,125 @@ class HistoryRecoveryTests(unittest.TestCase):
   links={b};AAC.Events.AUCTION_HISTORY_SHOW();assert(H.RequestPending and #saved==0)
   links={a};AAC.Events.AUCTION_HISTORY_SHOW();assert(not H.RequestPending and saved[1]==1001)
   """)
+ def test_dirty_stones_are_grouped_without_mixing_clean_or_named_stats(self):
+  self.l.execute("""
+  local id=202852
+  local function stone(words)
+   return '|Hitem:31864 1 abc '..words..' 0 0 0 0 0 fce1 31864 '..string.rep('0',50)..'|h[Stone]|h'
+  end
+  local clean=stone('0 0 0')
+  local named=stone('1001 0 0')
+  local partial=stone('10021001 10041003 1005')
+  local first=stone('10021001 10041003 10061005')
+  local second=stone('10081009 100a100b 100c100d')
+  local premium=stone('20022001 20042003 20062005')
+  GetObjectInfo=function() return 0,1 end
+  GetItemInherent=function(link,i)
+    local n=0
+    for word in link:gmatch('%S+') do
+      n=n+1
+      if n==4+math.floor((i-1)/2) then
+        local v=tonumber(word,16)
+        local attr=(i%2==1 and v or math.floor(v/65536))%65536
+        if attr~=0 then return attr+500000 end
+        return 0
+      end
+    end
+  end
+  GetQualityByGUID=function(id) return id>=500000+0x2000 and 2 or 1 end
+  local selected=first
+  GetAuctionBrowseItemLink=function() return selected end
+  AuctionBrowseHistoryRequest=function() end
+  local rows
+  H.Queue_AddHistory=function(id,m,total,key)
+   rows=m
+   AAC_SavedHistoryTable[id]={statKey=key,[5]=705}
+  end
+  links={clean,partial,second,named,premium}
+  H.RequestHistoryPopup(1,id,nil,false,first); H.Tick(0)
+  AAC.Events.AUCTION_HISTORY_SHOW()
+  assert(not H.RequestPending and #shown==1,'different random stats are still dirty')
+  assert(#rows==1 and rows[1].source==3 and rows[1].link==second)
+  assert(H.GetAveragePrice(id,first)==705 and H.GetAveragePrice(id,second)==705)
+  assert(not H.GetAveragePrice(id,clean) and not H.GetAveragePrice(id,named))
+  assert(not H.GetAveragePrice(id,partial) and not H.GetAveragePrice(id,premium))
+  links={second,first,named,clean}
+  H.RequestHistoryPopup(1,id,nil,false,named);H.Tick(2)
+  AAC.Events.AUCTION_HISTORY_SHOW()
+  assert(#rows==1 and rows[1].source==3 and #shown==2)
+  GetAuctionItemLink=function() return second end
+  AuctionItemHistoryRequest=function() end
+  H.RequestHistoryPopup(nil,id,nil,true);H.Tick(4)
+  AAC.Events.AUCTION_HISTORY_SHOW()
+  assert(#rows==2 and #shown==3 and rows[1].source==1 and rows[2].source==2)
+  AAC_TOOLS_NO_HISTORY_DATA='no data'
+  links={clean,named}
+  H.RequestHistoryPopup(1,id,nil,false,first);H.Tick(6)
+  AAC.Events.AUCTION_HISTORY_SHOW()
+  assert(not H.RequestPending and #shown==3 and #notices==1 and notices[1]:find('no data',1,true))
+  H.Tick(16);assert(not H.RequestPending and #notices==1)
+  """)
+ def test_mixed_t13_rows_filter_before_saving_and_rendering(self):
+  self.l.execute((LUA/'aac_history.lua').read_text(encoding='utf-8-sig'))
+  self.l.execute("""
+  H=AAC.History
+  local id=202852
+  function stone(stat,n)
+    return string.format('|Hitem:31864 1 %x %s 0 0 0 0 0 0 0 fce1 31864 %s|h[Stone]|h',n,stat, string.rep('0',50))
+  end
+  local clean=stone('0',200)
+  local dirty=stone('1234',210)
+  for i=1,100 do links[i]=stone(i%6==1 and '1234' or '0',i) end
+  GetObjectInfo=function() return 0,1 end
+  GetAuctionBrowseItemLink=function() return clean end
+  AuctionBrowseHistoryRequest=function() end
+  GetQualityByGUID=function() return 3 end
+  GetAuctionHistoryItemInfo=function(i)
+    return 'Stone',1,3,'icon'..i,'seller','buyer','account',i%6==1 and 700 or 9000+i,2026,12,24,1,1,1
+  end
+  local function dummy() end
+  local frame={SetText=dummy, SetColor=dummy, Show=dummy, Hide=dummy}
+  AAC_HistoryHeaderPPU=frame
+  AAC_HistoryListScrollBar={SetMinMaxValues=function(_,lo,hi) limit=hi end, Show=dummy, Hide=dummy,
+   SetValue=function(_,v) offset=v end, GetValue=function() return offset or 0 end}
+  AAC_HistoryList={Show=function() displayed=true end, Hide=dummy, IsVisible=function() return false end}
+  AAC.Tools={GetWhiteValue=function() return 1 end, ParseLink=function(l) return 0,'Stone' end, Trim=tostring,
+     ChatEdit_AddItemLink=function(l) copied=l end}
+  GetItemQualityColor=dummy; SetItemButtonTexture=dummy; SetItemButtonCount=dummy
+  MoneyFrame_Update=function(name,v) _G[name]=v end
+  IsShiftKeyDown=function() return true end
+  for i=1,10 do
+   local n='AAC_HistoryListItem'..i
+   for _,k in ipairs({'','IconRed','Name','DateText','SellerText','BuyerText','PPU'}) do _G[n..k]=frame end
+   _G[n..'Icon']={GetName=function() return n..'Icon' end}
+  end
+  H.RequestHistoryPopup(5,id,nil,false,clean); H.Tick(0)
+  AAC.Events.AUCTION_HISTORY_SHOW()
+  assert(not H.RequestPending and displayed and limit==73,'clean rows missing')
+  assert(#AAC_SavedHistoryTable[id][3]==83 and #HISTORYDATA_AAC==83)
+  assert(H.GetAveragePrice(id,clean)>9000 and not H.GetAveragePrice(id,dirty))
+  for _,mode in ipairs({'PRICE_ASC','PRICE_DES'}) do
+   AAC_HISTORY_SORTMODE=mode
+   AAC_HistorySort_PriceSort={SetFile=dummy}
+   AAC_HistorySort_DateSort=AAC_HistorySort_PriceSort
+   AAC_HistorySort_SellerSort=AAC_HistorySort_PriceSort
+   AAC_HistorySort_BuyerSort=AAC_HistorySort_PriceSort
+   H.Sort_OnClick({GetID=function() return 4 end,Sort=AAC_HistorySort_PriceSort})
+   for _,n in ipairs({0,73}) do
+    offset=n; H.List_UpdateItems()
+    for i=1,10 do
+     local row='AAC_HistoryListItem'..i
+     local button=_G[row..'Icon']
+     local source=101-button.index
+     assert(source%6~=1 and _G[row..'Price']==9000+source)
+     H.List_ItemIcon_OnClick(button,'LBUTTON')
+     assert(copied==links[source])
+    end
+   end
+  end
+  H.RequestHistoryPopup(7,id,nil,false,dirty); H.Tick(2)
+  AAC.Events.AUCTION_HISTORY_SHOW()
+  assert(limit==7 and offset==0 and #AAC_SavedHistoryTable[id][3]==17)
+  assert(H.GetAveragePrice(id,dirty)==700 and not H.GetAveragePrice(id,clean))
+  """)
 if __name__=='__main__': unittest.main()

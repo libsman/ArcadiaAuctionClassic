@@ -1557,7 +1557,7 @@ function Sell.AutoCalcPPU(field, method, linkid, white, percent, formula)
         if AAC_LastSellPrice[linkid] and AAC_LastSellPrice[linkid][field] then
 			return AAC_LastSellPrice[linkid][field] / white
         elseif AAC_SavedSettings.AvgSuggest then
-            avg = AAC.History.GetAveragePrice(linkid)
+            avg = AAC.History.GetAveragePrice(linkid, GetAuctionItemLink())
     		if avg then
 	    		return (avg / white)
 		    end
@@ -1568,7 +1568,7 @@ function Sell.AutoCalcPPU(field, method, linkid, white, percent, formula)
 			percent = 100
 		end
 		percent=percent/100
-        local avg = AAC.History.GetAveragePrice(linkid)
+        local avg = AAC.History.GetAveragePrice(linkid, GetAuctionItemLink())
 		if avg then
 			return (avg / white) * percent
 		end
@@ -1576,7 +1576,7 @@ function Sell.AutoCalcPPU(field, method, linkid, white, percent, formula)
 	elseif method == 4 then
     	formula = string.lower(formula)
 	    AAC_SavedSettings.FormulaBuyout = formula
-        local avg,min,max,median = AAC.History.GetPriceStatistic(linkid)
+        local avg,min,max,median = AAC.History.GetPriceStatistic(linkid, GetAuctionItemLink())
         if avg then
 			formula = string.gsub(formula, "avg", avg / white)
 			formula = string.gsub(formula, "min", min / white)

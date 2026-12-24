@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3.2 - 2026-12-24
+
+### Fixed
+
+- Fixed a timeout when opening price history for mana stones.
+- Clean and dirty mana stones now have separate price histories. Ordinary dirty stones of the same tier are grouped even when their six random stats differ.
+- Price suggestions no longer reuse the history of a different stat variant.
+- Tooltips and shared item links now match the selected sale after sorting or scrolling.
+
+### Improved
+
+- Mana stone history opens as soon as matching sales arrive, without unnecessary retries.
+- If the history only contains other types of mana stones, AAC immediately shows that no matching sales are available.
+
 ## 1.3.1 - 2026-12-24
 
 - Retry a search once if a results page is missing or inconsistent. If it still fails, show a short message in the search window and clear the outdated count.

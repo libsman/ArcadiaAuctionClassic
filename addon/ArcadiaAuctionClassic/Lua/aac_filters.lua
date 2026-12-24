@@ -369,7 +369,7 @@ function Filters.Bargain(param, listing)--Search for items that can be reauction
 
     -- Only the bargain filter needs background sales data.
     AAC.History.Queue_Insertitem(listing.auctionid, listing.name, listing.link, listing.itemid)
-    local avgcost = AAC.History.GetAveragePrice(listing.itemid)
+    local avgcost = AAC.History.GetAveragePrice(listing.itemid, listing.link)
 	if not avgcost then return false end
 	avgcost = avgcost / AAC.Tools.GetWhiteValue(listing.itemid) -- match PPU unit (per white material when enabled)
 

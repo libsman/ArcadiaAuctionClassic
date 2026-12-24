@@ -159,12 +159,34 @@ local foreground
 local backgroundSeen = {}
 local MAX_HISTORY_QUEUE = 40
 
+local function isManaStone(id)
+    return (id >= 202840 and id <= 202859) or (id >= 1248061 and id <= 1248080)
+end
+
+-- ChatEdit_GenerateTierLink labels six ordinary stats as SYS_DIRTY
+-- (or SYS_DIRTY_PVP). Different random rolls trade as the same tier.
+-- Keep named single stats, partial stones and higher rarities separate.
+local function ordinaryDirtyStone(link)
+    if type(GetItemInherent) ~= "function" or type(GetQualityByGUID) ~= "function" then return false end
+    local sum = 0
+    for i = 1, 6 do
+        local stat = GetItemInherent(link, i)
+        if not stat or stat == 0 then return false end
+        local quality = GetQualityByGUID(stat)
+        if type(quality) ~= "number" then return false end
+        sum = sum + quality
+    end
+    return sum < 12
+end
+
 -- Native AuctionHub StatKey layout for basic items (including mana stones).
 -- Ignore creation time/checksum; preserve inherent and serialized stats.
 local function statKey(link)
     local hex = type(link)=="string" and link:match("|Hitem:(%x+)")
     if not hex or type(GetObjectInfo)~="function" then return nil end
-    local class, kind = GetObjectInfo(tonumber(hex,16), "Class", "ItemType")
+    local id = tonumber(hex,16)
+    if isManaStone(id) and ordinaryDirtyStone(link) then return "stone:dirty" end
+    local class, kind = GetObjectInfo(id, "Class", "ItemType")
     if class~=0 or kind==23 then return nil end
     local data = link:match("|Hitem:([^|]+)|h")
     local values, n = {}, 0
@@ -200,21 +222,36 @@ local function receiveHistory(hasRows)
     if not request then return end
     -- HIDE has no identity and cannot prove which item has no sales. It may
     -- end this wait, but never stores empty results or publishes prices.
-    if hasRows and GetAuctionHistoryItemNums() > 0 then
-        for i = 1, GetAuctionHistoryItemNums() do
-            local link = GetAuctionHistoryItemLink(i)
-            local hex = type(link) == "string" and link:match("|Hitem:(%x+)")
-            if not hex or tonumber(hex, 16) ~= request.itemid then return end
-            if request.statKey~=nil and statKey(link)~=request.statKey then return end
+    -- A single ID can return several variants (notably clean and dirty
+    -- mana stones). Retain source indexes for the native tooltip after sorting.
+    local total = hasRows and GetAuctionHistoryItemNums() or 0
+    local matches = {}
+    for i = 1, total do
+        local link = GetAuctionHistoryItemLink(i)
+        local hex = type(link) == "string" and link:match("|Hitem:(%x+)")
+        if not hex or tonumber(hex, 16) ~= request.itemid then return end
+        if request.statKey == nil or statKey(link) == request.statKey then
+            matches[#matches+1] = {source=i, link=link}
         end
+    end
+    -- A valid tier history can contain only other types of stone. Never
+    -- offer those prices or turn this result into a network timeout.
+    if total > 0 and #matches == 0 then
+        if not isManaStone(request.itemid) then return end
+        History.RequestPending = nil
+        if request.popup and not request.discard and AAC.CanRequest() and not foreground then
+            AAC.Market.Notice((AAC_TOOLS_PRICE_HISTORY or "History") .. ": " ..
+                (AAC_TOOLS_NO_HISTORY_DATA or "No data available."))
+        end
+        return
     end
     History.RequestPending = nil
     if request.discard or not AAC.CanRequest() then return end
-    if not hasRows or GetAuctionHistoryItemNums() == 0 then return end
+    if total == 0 then return end
     -- Native history displays the fresh response. Never merge a previous
     -- stat variant of this base item into the newly requested variant.
     AAC_SavedHistoryTable[request.itemid] = nil
-    History.Queue_AddHistory(request.itemid)
+    History.Queue_AddHistory(request.itemid, matches, total, request.statKey)
     if request.popup then
         History.curItem = request.itemid
         History.List_Show()
@@ -274,7 +311,7 @@ function History.Tick(now)
     if not AAC.CanRequest() or not AAC.Market.Feature("PriceHistory") then return end
     if History.RequestPending then return end
     if AAC.Market.IsClosing() or now < historyReadyAt or AAC.Market.Active() then return end
-    -- The history list itself reads the client cache while open.
+    -- Native icon tooltips still reference the client cache while open.
     if AAC_HistoryList and AAC_HistoryList:IsVisible() and not (foreground and foreground.popup) then return end
     if not foreground and not History.Processing then return end
     local request = foreground or table.remove(History.PriceHistoryQueue, 1)
@@ -293,7 +330,8 @@ function History.Tick(now)
         request.statKey=statKey(request.stagedLink)
         AuctionItemHistoryRequest()
     else
-        request.statKey=nil
+        -- The ID fallback can also return a mix of variants.
+        request.statKey=statKey(request.browseLink or request.stagedLink)
         AuctionItemHistoryRequestByID(request.itemid, 0)
     end
 end
@@ -440,17 +478,17 @@ function History.Sort_OnClick(this)
 	History.List_UpdateItems()
 end
 
-local function getSortedAuctionHistoryInfo()
-	HISTORYDATA_AAC = {}
-	local numhistory = GetAuctionHistoryItemNums();
-	for i = 1, numhistory do
-		local item = { GetAuctionHistoryItemInfo(i) }
-		item.index = numhistory - i + 1;
-		table.insert( HISTORYDATA_AAC, item );
-	end
-	local sortMode = AAC_HISTORY_SORTMODE
-	AuctionHistorySort( sortMode );
-	return HISTORYDATA_AAC
+local function snapshotRows(matches, total)
+    HISTORYDATA_AAC = {}
+    for _, match in ipairs(matches) do
+        local item = {GetAuctionHistoryItemInfo(match.source)}
+        -- aac_history.xml uses total + 1 - index for SetHistoryItem.
+        item.index = total + 1 - match.source
+        item.link = match.link
+        HISTORYDATA_AAC[#HISTORYDATA_AAC+1] = item
+    end
+    AuctionHistorySort(AAC_HISTORY_SORTMODE)
+    return HISTORYDATA_AAC
 end
 
 local function getAuctionHistoryInfo(itemid, index, items)
@@ -466,6 +504,7 @@ local function getAuctionHistoryInfo(itemid, index, items)
 	e.moneyType = item[7]
 	e.price = item[8]
 	e.newIndex = item.index
+	e.link = item.link
 	year, month, day, hour, minute, second = item[9], item[10], item[11], item[12], item[13], item[14]
 
     if itemid==200000 or itemid==200003 then
@@ -492,27 +531,6 @@ local function getAuctionHistoryInfo(itemid, index, items)
     return e, hash
 end
 
-local function getAuctionHistoryFromHistory(itemid, index)
-
-    local base = AAC_SavedHistoryTable[itemid]
-
-    local e={
-        date = base[DB_HISTORY][index][DB_HISTORY_DATE],
-        price = base[DB_HISTORY][index][DB_HISTORY_PRICE],
-        seller = base[DB_HISTORY][index][DB_HISTORY_SELLER],
-        buyer = base[DB_HISTORY][index][DB_HISTORY_BUYER],
-        count = base[DB_HISTORY][index][DB_HISTORY_COUNT]   or 1,
-        rarity = base[DB_HISTORY][index][DB_HISTORY_RARITY] or GetQualityByGUID(itemid),
-        icon = base[DB_HISTORY][index][DB_HISTORY_ICON]     or base[DB_ICON],
-        moneyType = base[DB_HISTORY][index][DB_HISTORY_MONEYTYPE] or base[DB_MONEYTYPE] or "copper",
-    }
-
-    e.ppu = e.price / e.count
-    if itemid==200000 then e.ppu = 1/e.ppu end
-
-    return e
-end
-
 local function removeHistory(itemid)
 
     local curitem = AAC_SavedHistoryTable[itemid]
@@ -537,14 +555,14 @@ local function removeHistory(itemid)
     curitem[DB_HISTORY] = nil
 end
 
-function History.Queue_AddHistory(itemid)
+function History.Queue_AddHistory(itemid, matches, total, key)
     --assert(itemid,"no history item")
     if itemid == nil then return; end
 
     local cur_item = AAC_SavedHistoryTable[itemid]
 
 	-- Snapshot and sort once per response, not once per history row.
-	local items = getSortedAuctionHistoryInfo()
+	local items = snapshotRows(matches, total)
 	local maxnums = #items
 	local startplace = 1
     if cur_item then
@@ -559,7 +577,8 @@ function History.Queue_AddHistory(itemid)
 
         AAC_SavedHistoryTable[itemid] = {0,0,{} }
         cur_item = AAC_SavedHistoryTable[itemid]
-        local _,_,_,icon,_,_,moneyType = GetAuctionHistoryItemInfo(1)
+        local icon, moneyType = items[1][4], items[1][7]
+        cur_item.statKey = key
         cur_item[DB_ICON] = icon
         if moneyType~='copper' then
             cur_item[DB_MONEYTYPE] = moneyType
@@ -632,7 +651,7 @@ function History.List_Show()
     local base = AAC_SavedHistoryTable[itemid]
     if base == nil then return; end
 
-    local numhistory = GetAuctionHistoryItemNums()
+    local numhistory = #HISTORYDATA_AAC
     if numhistory == 0 then
         --SendSystemMsg("no history available") -- TODO: localize
         AAC_HistoryList:Hide()
@@ -663,13 +682,14 @@ function History.List_Show()
         AAC_HistoryListScrollBar:SetMinMaxValues(0, 0)
         AAC_HistoryListScrollBar:Hide()
     end
+    AAC_HistoryListScrollBar:SetValue(0)
     History.List_UpdateItems()
     AAC_HistoryList:Show()
 end
 
 local function GetStatByParsingHyperlink(itemId, itemLink)
     local result = nil;
-    if (itemId and ((itemId >= 202840 and itemId <= 202859) or (itemId >= 1248061 and itemId <= 1248080))) then
+    if itemId and isManaStone(itemId) then
         local _, data, name = ParseHyperlink(itemLink);
         local hasSingleStat = data:sub(7, data:len()):match("%d+ %x+ (%x%x%x%x) 0");
         if (hasSingleStat) then
@@ -696,58 +716,35 @@ local function GetStatByParsingHyperlink(itemId, itemLink)
 end
 
 function History.List_UpdateItems()
-
     local itemid = History.curItem
-    local stats = getSummary(itemid)
-	local name = GetAuctionHistoryItemInfo(1)
-	local white = AAC.Tools.GetWhiteValue(itemid)
-
-	local hidecount = false
-	local inversecoloring = false
-
-    if itemid==200000 or itemid==200003 then
-        name =TEXT("Sys"..itemid.."_name")
-        hidecount = true
-	    inversecoloring = (itemid==200000)
-    end
-
-    local base = AAC_SavedHistoryTable[itemid]
-    local numhistory = GetAuctionHistoryItemNums()
+    local items = HISTORYDATA_AAC
+    local numhistory = #items
+    local white = AAC.Tools.GetWhiteValue(itemid)
+    local hidecount = itemid==200000 or itemid==200003
     local first_line = AAC_HistoryListScrollBar:GetValue()
-    local items = getSortedAuctionHistoryInfo()
 
     for i = 1, MAX_ITEM_DISPLAY do
         local index = first_line+i
         local frame_name = "AAC_HistoryListItem"..i
         if index <= numhistory then
 
-            local e
-            if index <= GetAuctionHistoryItemNums() then
-                e = getAuctionHistoryInfo(itemid, 1+GetAuctionHistoryItemNums()-index, items)
-            else
-                e = getAuctionHistoryFromHistory(itemid, index)
-            end
-
+            local e = getAuctionHistoryInfo(itemid, numhistory+1-index, items)
             local button = _G[frame_name.."Icon"]
-            button.index = e.newIndex or 0--index
+            button.index = e.newIndex
+            button.historyLink = e.link
             SetItemButtonTexture(button, e.icon)
-
-            local link = GetAuctionHistoryItemLink(GetAuctionHistoryItemNums() + 1 - button.index);
+            local link = e.link
             local itemId, itemName = AAC.Tools.ParseLink(link);
             local stat = GetStatByParsingHyperlink(itemId, link);
 
             if hidecount then
-                itemName = string.format("%s %s",AAC.Tools.FormatNumber(e.count),name)
+                itemName = string.format("%s %s",AAC.Tools.FormatNumber(e.count),e.name)
                 SetItemButtonCount(button, 0)
             else
                 SetItemButtonCount(button, e.count)
             end
 
-            if index <= GetAuctionHistoryItemNums() then
-                _G[button:GetName().."Red"]:Hide()
-            else
-                _G[button:GetName().."Red"]:Show()
-            end
+            _G[button:GetName().."Red"]:Hide()
 
             local r, g, b = GetItemQualityColor(GetQualityByGUID(itemid))
             if e.seller == "" then e.seller = (GRAY_FONT_COLOR_CODE .. AUCTION_ANONYMOUS .. "|r"); end
@@ -775,16 +772,23 @@ function History.List_OnClose()
 end
 
 ----------------------------------
-function History.GetAveragePrice(itemid)
+-- Cache entries are keyed by base ID. Never quote a filtered sale price
+-- for a different stat variant while a fresh request is in flight.
+local function matchesCache(itemid, link)
+    local data = AAC_SavedHistoryTable[itemid]
+    return data and (not link or data.statKey == nil or data.statKey == statKey(link))
+end
+
+function History.GetAveragePrice(itemid, link)
+    if not matchesCache(itemid, link) then return end
     local stats = getSummary(itemid)
     if stats.avg==0 then return end
     --debug
     return stats.avg
 end
 
-function History.GetPriceStatistic(itemid)
-    local data = AAC_SavedHistoryTable[itemid]
-    if not data then return end
+function History.GetPriceStatistic(itemid, link)
+    if not matchesCache(itemid, link) then return end
 
     local stats = getSummary(itemid)
     return stats.avg, stats.min, stats.max, stats.median
@@ -861,14 +865,14 @@ end
 
 function History.List_ItemIcon_OnClick(this,key)
 	if key == "MBUTTON" then
-		local link = GetAuctionHistoryItemLink(this.index)
+		local link = this.historyLink
 		local itemid, itemname = AAC.Tools.ParseLink(link)
 		if itemid then
 			Chat_CopyToClipboard( itemid );
 			SendSystemMsg(TEXT("SYS_COPIED_ID"));
 		end
 	else
-		local link = GetAuctionHistoryItemLink(this.index)
+		local link = this.historyLink
 		if IsShiftKeyDown() and key == "LBUTTON" then
 			AAC.Tools.ChatEdit_AddItemLink(link,true)
 		elseif IsCtrlKeyDown() and key == "LBUTTON" then
