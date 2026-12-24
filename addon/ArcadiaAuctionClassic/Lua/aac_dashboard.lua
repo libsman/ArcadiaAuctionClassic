@@ -423,7 +423,6 @@ function Dashboard.CachePage(page, total)
             buyoutPrice = buyoutPrice or 0,
             promoteType = promoteType or 0,
         }
-        AAC.History.Queue_Insertitem(auctionid, name, link, itemid)
     end
     Dashboard.Cache.CACHEDDATA[page] = rows
     Dashboard.Cache.PAGEREADY[page] = true

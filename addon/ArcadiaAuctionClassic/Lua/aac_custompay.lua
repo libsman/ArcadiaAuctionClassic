@@ -89,13 +89,13 @@ function Market.StopSearch(owner)
     if search and search.owner == owner then finishSearch() end
 end
 
-function Market.StartSearch(owner, send, finish, publish)
+function Market.StartSearch(owner, send, finish, publish, resetPages)
     if buyOrdersBusy() or (AAC.Exchange and AAC.Exchange.Blocked()) then return false end
     if closing or not AAC.CanRequest() or pending or Market.HasConfirmation() or continuation then return false end
     finishSearch()
     finishQueued()
     queued = {
-        owner = owner, send = send, finish = finish, publish = publish,
+        owner = owner, send = send, finish = finish, publish = publish, resetPages = resetPages,
         page = 1, refusals = 0, seen = {}, deadline = GetTime() + RESPONSE_TIMEOUT,
     }
     Market.Epoch = Market.Epoch + 1
@@ -137,6 +137,23 @@ local function pageReady(job)
     return total, pages
 end
 
+-- A changing result set can shift page boundaries. Only callers able to
+-- discard every published row may restart a multi-page read. Never mix epochs.
+local function recoverSearch(job)
+    waiting = nil
+    current = nil
+    if not job.retried and (job.page == 1 or job.resetPages) then
+        job.retried = true
+        if job.page > 1 then
+            job.page, job.total, job.pages, job.seen, job.refusals = 1, nil, nil, {}, 0
+            Market.Epoch = Market.Epoch + 1
+            job.resetPages()
+        end
+    else
+        finishSearch(AAC_MARKET_SEARCH_STALLED or "Search could not be loaded. Please try again.")
+    end
+end
+
 local function tickSearch(now)
     if waiting then
         local active = search and waiting.job == search
@@ -167,13 +184,12 @@ local function tickSearch(now)
                     job.refusals = 0
                     if job.page > pages then finishSearch() end
                     return
-                elseif now >= waiting.deadline then
-                    local job = search
-                    waiting = nil
-                    if job.page == 1 and not job.retried then
-                        job.retried = true
-                    else
-                        finishSearch(AAC_MARKET_TIMEOUT or "Search timed out.")
+                else
+                    -- Give late item links a full request interval to settle.
+                    waiting.invalidSince = waiting.invalidSince or now
+                    if now >= waiting.deadline or (search.resetPages and not search.retried
+                        and now - waiting.invalidSince >= SEARCH_INTERVAL) then
+                        recoverSearch(search)
                     end
                 end
             end
@@ -182,13 +198,7 @@ local function tickSearch(now)
             -- a permanent fence. A timeout never authorizes cached offers.
             waiting = nil
             current = nil
-            if active then
-                if search.page == 1 and not search.retried then
-                    search.retried = true
-                else
-                    finishSearch(AAC_MARKET_SEARCH_STALLED or "Search could not be loaded. Please try again.")
-                end
-            end
+            if active then recoverSearch(search) end
         end
         if waiting then
             if queued and now >= queued.deadline then

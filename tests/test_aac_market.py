@@ -651,3 +651,45 @@ class ClassicMarketTests(unittest.TestCase):
             M.SearchEvent(owner, "AUCTION_BROWSE_UPDATE")
             assert(not M.Blocked())
         ''')
+
+    def test_browse_restarts_once_after_drift_and_never_mixes_pages(self):
+        self.lua.execute("""
+            local M=AAC.Market
+            local owner,rows={},{}
+            local sends,resets=0,0
+            local function reply()
+                M.SearchEvent(owner,"AUCTION_BROWSE_UPDATE")
+                M.SearchEvent(owner,"AUCTION_SEARCH_RESULT")
+                M.Tick()
+            end
+            M.StartSearch(owner,function() sends=sends+1 end,function(msg) failed=msg end,
+                function(page) rows[#rows+1]=page end,
+                function() rows={};resets=resets+1 end)
+            M.Tick();reply()
+            now=3.3;M.Tick()
+            GetAuctionBrowseMaxItems=function() return 252 end
+            reply();assert(sends==1 and #rows==1)
+            now=6.6;M.Tick();assert(sends==2 and resets==1 and #rows==0)
+            reply();now=10;M.Tick();reply()
+            assert(#rows==2 and rows[1]==1 and rows[2]==2 and not M.Active() and not failed and not sent)
+        """)
+
+    def test_browse_persistent_invalid_cache_fails_as_search_only(self):
+        self.lua.execute("""
+            local M=AAC.Market
+            local owner={}
+            local sends=0
+            AAC_MARKET_SEARCH_STALLED="search"
+            AAC_MARKET_TIMEOUT="transaction"
+            GetAuctionBrowseItemLink=function() return nil end
+            M.StartSearch(owner,function() sends=sends+1 end,function(msg) failed=msg end,
+                function() error("stale") end,function() end)
+            for _,time in ipairs({0,4}) do
+                now=time;M.Tick()
+                M.SearchEvent(owner,"AUCTION_BROWSE_UPDATE")
+                M.SearchEvent(owner,"AUCTION_SEARCH_RESULT")
+                M.Tick()
+            end
+            now=20;M.Tick()
+            assert(sends==2 and failed=="search" and not M.Active() and not sent)
+        """)

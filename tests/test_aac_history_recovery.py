@@ -22,6 +22,15 @@ class HistoryRecoveryTests(unittest.TestCase):
   function ask(id) H.RequestHistoryPopup(0,id);H.Tick(now) end
   function reply(id) links={string.format('|Hitem:%x 0|h[Item]|h',id)};AAC.Events.AUCTION_HISTORY_SHOW() end
   """)
+ def test_background_history_is_only_queued_for_bargains(self):
+  for filename in ("aac_browse.lua", "aac_dashboard.lua"):
+   self.assertNotIn("History.Queue_Insertitem", (LUA/filename).read_text(encoding="utf-8-sig"))
+  filters=(LUA/"aac_filters.lua").read_text(encoding="utf-8-sig")
+  self.l.execute("Filters={}\n"+filters[filters.index("function Filters.Bargain"):filters.index("Filters.Register({coms = AAC_COMMAND_BARGAIN")])
+  self.l.execute("""H.GetAveragePrice=function() return nil end
+  local row={itemid=1001,link='link',auctionid=1}
+  Filters.Bargain({},row); Filters.Bargain({},row)
+  H.Tick(0); assert(#sent==1 and sent[1]==1001 and #H.PriceHistoryQueue==0)""")
  def test_timeout_retries_once_then_releases(self):
   self.l.execute("""ask(1001);now=5;H.Tick(now);assert(#sent==2)
   now=10;H.Tick(now);assert(not H.RequestPending and #notices==1)

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 - 2026-12-24
+
+- Retry a search once if a results page is missing or inconsistent. If it still fails, show a short message in the search window and clear the outdated count.
+- Stop fetching price histories for every item on the overview and in normal searches. History remains available on demand, for selling and for the $bargain filter.
+
 ## 1.3.0 - 2026-12-19
 
 - Reopen recently viewed items and saved searches from the overview. See which of your listings end first.

@@ -854,12 +854,16 @@ function Browse.DoSearch(name, minlvl, maxlvl, rarity, rune, usable, cat1, cat2,
     end, function(message)
         CachingActive = false
         endSearchFeedback()
-        Browse.InfoLabelUpdate()
         if message then
+            AAC.History.ClearQueue()
+            Browse.Queue_Clear()
             Browse.PrepareCachedSearch()
             Browse.List_Update()
-            AAC_BrowseProgressLabel:SetText(message)
-            AAC_BrowseProgressLabel:Show()
+            AAC_BrowseProgressLabel:Hide()
+            AAC_BrowseInfoLabel:SetText(message)
+            AAC_BrowseInfoLabel:Show()
+        else
+            Browse.InfoLabelUpdate()
         end
     end, function(page, total, pages)
         Browse.MaxPages = pages
@@ -870,6 +874,13 @@ function Browse.DoSearch(name, minlvl, maxlvl, rarity, rune, usable, cat1, cat2,
         else
             Browse.CachePage(page, total)
         end
+    end, function()
+        AAC.History.ClearQueue()
+        Browse.Queue_Clear()
+        Browse.PrepareCachedSearch()
+        Browse.List_Update()
+        AAC_BrowseProgressLabel:Hide()
+        Browse.InfoLabelUpdate()
     end)
     if not started then return end
     searchFeedbackUntil = GetTime() + 2
@@ -999,7 +1010,6 @@ function Browse.CachePage(page, total)
             buyoutPrice = buyoutPrice or 0,
             promoteType = promoteType or 0,
         }
-        AAC.History.Queue_Insertitem(auctionid, name, link, itemid)
     end
     Browse.Cache.CACHEDDATA[page] = rows
     Browse.Cache.PAGEREADY[page] = true
